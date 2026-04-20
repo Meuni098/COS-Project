@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CPU Scheduling Simulator - KERNEL_INSIGHT</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface": "#0e1320",
+                      "secondary-fixed-dim": "#d2bbff",
+                      "primary-fixed": "#b4ebff",
+                      "on-primary-fixed-variant": "#004e5f",
+                      "secondary": "#d2bbff",
+                      "on-tertiary": "#003824",
+                      "surface-container-highest": "#2f3443",
+                      "primary": "#a8e8ff",
+                      "outline": "#859398",
+                      "tertiary": "#6af7ba",
+                      "primary-fixed-dim": "#3cd7ff",
+                      "on-secondary-fixed-variant": "#5a00c6",
+                      "on-error-container": "#ffdad6",
+                      "inverse-primary": "#00677e",
+                      "error-container": "#93000a",
+                      "primary-container": "#00d4ff",
+                      "on-surface": "#dde2f5",
+                      "on-secondary": "#3f008e",
+                      "on-tertiary-fixed": "#002113",
+                      "surface-dim": "#0e1320",
+                      "tertiary-fixed": "#6ffbbe",
+                      "error": "#ffb4ab",
+                      "surface-variant": "#2f3443",
+                      "on-secondary-fixed": "#25005a",
+                      "inverse-on-surface": "#2b303f",
+                      "secondary-container": "#6001d1",
+                      "on-primary": "#003642",
+                      "background": "#0e1320",
+                      "on-tertiary-container": "#005c3e",
+                      "surface-container-lowest": "#080e1b",
+                      "tertiary-container": "#49da9f",
+                      "on-tertiary-fixed-variant": "#005236",
+                      "on-primary-fixed": "#001f27",
+                      "on-primary-container": "#00586b",
+                      "surface-bright": "#343948",
+                      "inverse-surface": "#dde2f5",
+                      "on-error": "#690005",
+                      "surface-container-high": "#242a38",
+                      "on-secondary-container": "#c9aeff",
+                      "secondary-fixed": "#eaddff",
+                      "outline-variant": "#3c494e",
+                      "on-surface-variant": "#bbc9cf",
+                      "tertiary-fixed-dim": "#4edea3",
+                      "surface-container": "#1a1f2d",
+                      "surface-tint": "#3cd7ff",
+                      "surface-container-low": "#161b29",
+                      "on-background": "#dde2f5"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "spacing": {},
+              "fontFamily": {
+                      "headline": [
+                              "Space Grotesk"
+                      ],
+                      "body": [
+                              "Inter"
+                      ],
+                      "label": [
+                              "Space Grotesk"
+                      ],
+                      "mono": [
+                              "JetBrains Mono"
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .glass-panel {
+                @apply bg-surface-container-low/65 backdrop-blur-[16px];
+            }
+            .glow-effect {
+                box-shadow: 0 0 12px rgba(0, 212, 255, 0.35);
+            }
+            .glow-text {
+                text-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+            }
+            .text-display-lg {
+                @apply font-headline text-5xl md:text-6xl font-bold tracking-tighter;
+            }
+            .text-headline-lg {
+                @apply font-headline text-3xl md:text-4xl font-bold tracking-tight;
+            }
+            .text-body-md {
+                @apply font-body text-base;
+            }
+            .text-label-sm {
+                @apply font-mono text-sm uppercase tracking-[0.1em];
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#0e1320]/65 backdrop-blur-xl shadow-[0_0_12px_rgba(0,212,255,0.15)] flex items-center justify-between px-8 py-4">
+<div class="flex items-center gap-12">
+<div class="text-2xl font-bold tracking-tighter text-[#00d4ff] font-headline">KERNEL_INSIGHT</div>
+<div class="hidden md:flex gap-8 font-['Space_Grotesk'] tracking-tight">
+<a class="text-[#bbc9cf] hover:text-[#00d4ff] transition-colors" href="#">MONITOR</a>
+<a class="text-[#a8e8ff] border-b-2 border-[#00d4ff] pb-1" href="#">SCHEDULER</a>
+<a class="text-[#bbc9cf] hover:text-[#00d4ff] transition-colors" href="#">REGISTERS</a>
+<a class="text-[#bbc9cf] hover:text-[#00d4ff] transition-colors" href="#">MEMORY</a>
+<a class="text-[#bbc9cf] hover:text-[#00d4ff] transition-colors" href="#">QUIZ</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-[#00d4ff] hover:bg-[#00d4ff]/10 transition-all duration-300 p-2 rounded-full active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1)">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-full font-label font-bold text-sm tracking-wide glow-effect hover:brightness-110 transition-all duration-300 active:scale-95">START SIMULATION</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="hidden xl:flex h-screen w-64 fixed left-0 top-0 border-r border-[#00d4ff]/15 bg-[#0e1320] flex-col py-20 px-4 z-40">
+<div class="mb-12 px-4">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant/30 flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="person">person</span>
+</div>
+<div>
+<div class="font-headline font-bold text-sm text-on-surface">ADM_ROOT</div>
+<div class="font-mono text-xs text-on-surface-variant">KERNEL_v4.2.0</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-2 font-['JetBrains_Mono'] text-xs uppercase">
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#bbc9cf] opacity-70 hover:bg-[#161b29] hover:opacity-100 transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Overview
+            </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#bbc9cf] opacity-70 hover:bg-[#161b29] hover:opacity-100 transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                Telemetry
+            </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#bbc9cf] opacity-70 hover:bg-[#161b29] hover:opacity-100 transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="Account_tree">account_tree</span>
+                Threads
+            </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg bg-[#00d4ff]/10 text-[#00d4ff] border-r-4 border-[#00d4ff] transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="priority_high">priority_high</span>
+                Interrupts
+            </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-lg text-[#bbc9cf] opacity-70 hover:bg-[#161b29] hover:opacity-100 transition-all duration-200 ease-out" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+                Logs
+            </a>
+</nav>
+<div class="mt-auto pt-8 border-t border-outline-variant/15">
+<button class="w-full py-3 px-4 border border-outline/30 rounded-full text-on-surface-variant font-label text-xs tracking-wider hover:bg-surface-variant transition-colors">
+                DEPLOY MODULE
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-12 px-6 md:px-12 xl:ml-64 min-h-screen relative">
+<!-- Background Grid Pattern overlay -->
+<div class="absolute inset-0 z-[-1] opacity-5 pointer-events-none" style="background-image: radial-gradient(circle at 1px 1px, #a8e8ff 1px, transparent 0); background-size: 48px 48px;"></div>
+<!-- Header Section -->
+<header class="mb-12">
+<div class="flex items-baseline gap-4 mb-2">
+<span class="font-mono text-primary text-sm tracking-widest glow-text">MODULE 02</span>
+<div class="h-px bg-gradient-to-r from-primary/50 to-transparent flex-1 opacity-50"></div>
+</div>
+<h1 class="text-display-lg text-transparent bg-clip-text bg-gradient-to-br from-white to-primary-fixed">CPU Scheduling Simulator</h1>
+</header>
+<!-- Main Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Column: Configuration -->
+<div class="lg:col-span-4 space-y-6">
+<!-- Config Panel -->
+<section class="glass-panel rounded-[2rem] p-6 border border-outline-variant/15 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-container/5 rounded-full blur-3xl -mr-16 -mt-16"></div>
+<h2 class="text-headline-lg text-xl mb-6 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="tune">tune</span>
+                        Process Config
+                    </h2>
+<div class="space-y-8">
+<!-- Algorithm Selector -->
+<div class="space-y-3">
+<label class="text-label-sm text-on-surface-variant">Algorithm</label>
+<div class="relative">
+<select class="w-full bg-surface-container-high border border-outline-variant/30 rounded-xl py-3 px-4 text-on-surface font-body focus:ring-2 focus:ring-primary/50 focus:border-primary appearance-none transition-all">
+<option>Round Robin (RR)</option>
+<option>First Come First Serve (FCFS)</option>
+<option>Shortest Job First (SJF)</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Time Quantum Slider -->
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<label class="text-label-sm text-on-surface-variant">Time Quantum</label>
+<span class="font-mono text-primary font-bold">4 ms</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container-high rounded-full appearance-none cursor-pointer" max="20" min="1" type="range" value="4"/>
+</div>
+<!-- Process List -->
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<label class="text-label-sm text-on-surface-variant">Process Queue</label>
+<button class="text-primary hover:text-primary-container transition-colors p-1">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+</div>
+<div class="space-y-2 max-h-[240px] overflow-y-auto pr-2 custom-scrollbar">
+<!-- Process Item -->
+<div class="bg-surface-container-high rounded-xl p-3 flex items-center justify-between border border-outline-variant/20 hover:border-primary/30 transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-tertiary glow-effect"></div>
+<span class="font-mono text-sm">P1</span>
+</div>
+<div class="flex items-center gap-4 text-sm font-mono text-on-surface-variant">
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">BT:</span> 24</div>
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">AT:</span> 0</div>
+<button class="opacity-0 group-hover:opacity-100 text-error transition-opacity">
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Process Item -->
+<div class="bg-surface-container-high rounded-xl p-3 flex items-center justify-between border border-outline-variant/20 hover:border-primary/30 transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary glow-effect"></div>
+<span class="font-mono text-sm">P2</span>
+</div>
+<div class="flex items-center gap-4 text-sm font-mono text-on-surface-variant">
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">BT:</span> 3</div>
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">AT:</span> 1</div>
+<button class="opacity-0 group-hover:opacity-100 text-error transition-opacity">
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Process Item -->
+<div class="bg-surface-container-high rounded-xl p-3 flex items-center justify-between border border-outline-variant/20 hover:border-primary/30 transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-primary glow-effect"></div>
+<span class="font-mono text-sm">P3</span>
+</div>
+<div class="flex items-center gap-4 text-sm font-mono text-on-surface-variant">
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">BT:</span> 3</div>
+<div class="flex items-center gap-1"><span class="text-xs opacity-50">AT:</span> 2</div>
+<button class="opacity-0 group-hover:opacity-100 text-error transition-opacity">
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Controls -->
+<div class="flex gap-4 pt-4 border-t border-outline-variant/15">
+<button class="flex-1 bg-tertiary text-on-tertiary px-4 py-3 rounded-full font-label font-bold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition-all glow-effect">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span> RUN
+                            </button>
+<button class="flex-1 bg-surface-container-high border border-outline-variant/30 text-on-surface px-4 py-3 rounded-full font-label font-bold text-sm flex items-center justify-center gap-2 hover:bg-surface-variant transition-all">
+<span class="material-symbols-outlined" data-icon="pause">pause</span> PAUSE
+                            </button>
+<button class="w-12 h-12 bg-surface-container-high border border-outline-variant/30 rounded-full flex items-center justify-center hover:bg-surface-variant transition-all text-error">
+<span class="material-symbols-outlined" data-icon="restart_alt">restart_alt</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Visualization -->
+<div class="lg:col-span-8 space-y-6">
+<!-- CPU Status Strip -->
+<section class="glass-panel rounded-2xl p-4 border border-outline-variant/15 flex items-center justify-between">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="memory">memory</span>
+<div>
+<div class="text-label-sm text-on-surface-variant">CPU Core 0</div>
+<div class="font-mono text-tertiary font-bold flex items-center gap-2">
+<span class="w-2 h-2 bg-tertiary rounded-full animate-pulse glow-effect"></span> ACTIVE
+                                </div>
+</div>
+</div>
+<div class="h-8 w-px bg-outline-variant/30"></div>
+<div>
+<div class="text-label-sm text-on-surface-variant">Executing PID</div>
+<div class="font-mono text-xl font-bold text-on-surface">P1</div>
+</div>
+</div>
+<div class="text-right">
+<div class="text-label-sm text-on-surface-variant">System Time</div>
+<div class="font-mono text-2xl font-bold text-primary glow-text">00:00:12<span class="text-sm text-primary/50 ml-1">ms</span></div>
+</div>
+</section>
+<!-- Ready Queue -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/15 shadow-inner">
+<h3 class="text-label-sm text-on-surface-variant mb-4">Ready Queue Strip</h3>
+<div class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+<div class="shrink-0 w-16 h-16 bg-secondary/20 border border-secondary/50 rounded-xl flex items-center justify-center font-mono text-secondary glow-effect relative overflow-hidden">
+<div class="absolute bottom-0 left-0 h-1 bg-secondary w-full"></div>
+                            P2
+                        </div>
+<div class="shrink-0 w-16 h-16 bg-primary/20 border border-primary/50 rounded-xl flex items-center justify-center font-mono text-primary glow-effect relative overflow-hidden">
+<div class="absolute bottom-0 left-0 h-1 bg-primary w-full"></div>
+                            P3
+                        </div>
+<div class="shrink-0 w-16 h-16 bg-surface-container border border-outline-variant border-dashed rounded-xl flex items-center justify-center text-outline-variant">
+<span class="material-symbols-outlined" data-icon="hourglass_empty">hourglass_empty</span>
+</div>
+</div>
+</section>
+<!-- Gantt Chart -->
+<section class="glass-panel rounded-[2rem] p-6 border border-outline-variant/15 min-h-[300px] flex flex-col">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-headline-lg text-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="timeline">timeline</span>
+                            Execution Timeline
+                        </h2>
+<span class="text-label-sm text-on-surface-variant bg-surface-container-high px-3 py-1 rounded-full border border-outline-variant/30">Gantt Chart</span>
+</div>
+<div class="flex-1 relative mt-8">
+<!-- Timeline blocks -->
+<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-16 flex rounded-lg overflow-hidden bg-surface-container-highest border border-outline-variant/20 shadow-inner">
+<div class="h-full bg-tertiary/20 border-r border-tertiary/50 flex items-center justify-center font-mono text-sm text-tertiary relative group" style="width: 30%">
+                                P1
+                                <div class="absolute -bottom-8 left-0 text-xs text-on-surface-variant">0</div>
+</div>
+<div class="h-full bg-secondary/20 border-r border-secondary/50 flex items-center justify-center font-mono text-sm text-secondary relative" style="width: 20%">
+                                P2
+                                <div class="absolute -bottom-8 left-0 text-xs text-on-surface-variant">4</div>
+</div>
+<div class="h-full bg-primary/20 border-r border-primary/50 flex items-center justify-center font-mono text-sm text-primary relative" style="width: 20%">
+                                P3
+                                <div class="absolute -bottom-8 left-0 text-xs text-on-surface-variant">7</div>
+</div>
+<div class="h-full bg-tertiary/20 border-r border-tertiary/50 flex items-center justify-center font-mono text-sm text-tertiary relative" style="width: 15%">
+                                P1
+                                <div class="absolute -bottom-8 left-0 text-xs text-on-surface-variant">10</div>
+</div>
+<!-- Current executing indicator -->
+<div class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_10px_white] z-10" style="left: 85%"></div>
+</div>
+<div class="absolute -bottom-4 right-0 text-xs font-mono text-on-surface-variant">12</div>
+</div>
+</section>
+<!-- Stats Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="glass-panel p-4 rounded-xl border border-outline-variant/15">
+<div class="text-label-sm text-on-surface-variant mb-1">Avg Wait Time</div>
+<div class="font-mono text-2xl font-bold text-on-surface">5.66 <span class="text-sm font-body text-on-surface-variant font-normal">ms</span></div>
+</div>
+<div class="glass-panel p-4 rounded-xl border border-outline-variant/15">
+<div class="text-label-sm text-on-surface-variant mb-1">Avg TAT</div>
+<div class="font-mono text-2xl font-bold text-on-surface">15.66 <span class="text-sm font-body text-on-surface-variant font-normal">ms</span></div>
+</div>
+<div class="glass-panel p-4 rounded-xl border border-outline-variant/15">
+<div class="text-label-sm text-on-surface-variant mb-1">Throughput</div>
+<div class="font-mono text-2xl font-bold text-tertiary">0.25 <span class="text-sm font-body text-on-surface-variant font-normal">p/ms</span></div>
+</div>
+<div class="glass-panel p-4 rounded-xl border border-outline-variant/15">
+<div class="text-label-sm text-on-surface-variant mb-1">CPU Utilization</div>
+<div class="font-mono text-2xl font-bold text-primary">100<span class="text-sm font-body text-on-surface-variant font-normal">%</span></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

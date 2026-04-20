@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Kernel Insight — Interactive Process Management Simulator</title>
+    <meta name="description" content="An educational simulator providing a glass-box visualization of OS process management. Built for MCS 301 Final Course Output.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="three.min.js"></script>
+</head>
+<body>
+    <!-- ═══════════════════════ PARTICLE BACKGROUND ═══════════════════════ -->
+    <div id="particleBg" class="particle-bg"></div>
+
+    <!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+    <nav id="navbar" class="navbar">
+        <div class="nav-inner">
+            <a href="#hero" class="nav-logo">KERNEL_INSIGHT</a>
+            <div class="nav-links" id="navLinks">
+                <a href="#module-monitor" class="nav-link" data-section="module-monitor">MONITOR</a>
+                <a href="#module-scheduler" class="nav-link" data-section="module-scheduler">SCHEDULER</a>
+                <a href="#module-registers" class="nav-link" data-section="module-registers">REGISTERS</a>
+                <a href="#module-memory" class="nav-link" data-section="module-memory">MEMORY</a>
+                <a href="#module-quiz" class="nav-link" data-section="module-quiz">QUIZ</a>
+            </div>
+            <div class="nav-right">
+                <button class="btn-start-sim" id="btnStartSim" onclick="document.getElementById('module-monitor').scrollIntoView({behavior:'smooth'})">START SIMULATION</button>
+                <button class="nav-hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════ HERO ═══════════════════════ -->
+    <section id="hero" class="hero-section">
+        <div class="hero-bg-orbs">
+            <div class="orb orb-cyan"></div>
+            <div class="orb orb-violet"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">The <span class="gradient-text">Kernel</span><br>Insight</h1>
+                <p class="hero-subtitle">An Interactive Process Management Simulator</p>
+                <p class="hero-desc">Step inside the execution core of an operating system. Observe process lifecycles, witness context switching in real-time, and explore how the CPU orchestrates concurrent processes with precision and speed.</p>
+                <div class="hero-cta-group">
+                    <button class="btn-primary" onclick="document.getElementById('module-monitor').scrollIntoView({behavior:'smooth'})">Begin Exploration <span class="arrow">→</span></button>
+                    <button class="btn-secondary" onclick="window.open('https://github.com','_blank')">View Source Code</button>
+                </div>
+                <div class="hero-status">
+                    <span class="status-dot"></span>
+                    <span class="status-label">SYSTEM ONLINE</span>
+                    <span class="status-version">v4.2.0-rc1</span>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div id="hero3d" class="hero-3d-canvas"></div>
+                <div class="floating-card card-1">
+                    <div class="fc-header"><span class="fc-pid">PID: 0x1A4</span><span class="fc-dot dot-green"></span></div>
+                    <div class="fc-name">init_task</div>
+                    <div class="fc-bar bar-green"></div>
+                </div>
+                <div class="floating-card card-2">
+                    <div class="fc-header"><span class="fc-pid">PID: 0x8F2</span><span class="fc-dot dot-amber"></span></div>
+                    <div class="fc-name">worker_thread_4</div>
+                    <div class="fc-bar bar-amber"></div>
+                </div>
+                <span id="heroUtil" style="display:none">0.0</span>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="chevron-down"></div>
+            <span>Scroll to explore</span>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ MODULE 01: PROCESS LIFECYCLE ═══════════════════════ -->
+    <section id="module-monitor" class="module-section">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="module-label">MODULE 01</span>
+                <h2 class="section-title">Process Lifecycle States</h2>
+                <p class="section-subtitle">Monitor and analyze thread state transitions within the kernel scheduler. Real-time telemetry overlay active.</p>
+            </div>
+
+            <button class="btn-autoplay" id="btnAutoplay">
+                <span class="play-icon">▶</span> Auto-Play Lifecycle Demo
+            </button>
+
+            <div class="lifecycle-layout">
+                <div class="lifecycle-diagram glass-panel">
+                    <div class="telemetry-badge"><span class="status-dot"></span> LIVE TELEMETRY</div>
+                    <div class="state-diagram" id="stateDiagram">
+                        <!-- State nodes -->
+                        <div class="state-node" id="state-new" data-state="new">
+                            <span class="state-label">NEW</span>
+                        </div>
+                        <div class="state-node" id="state-ready" data-state="ready">
+                            <span class="state-label">READY</span>
+                        </div>
+                        <div class="state-node" id="state-running" data-state="running">
+                            <span class="state-label">RUNNING</span>
+                        </div>
+                        <div class="state-node" id="state-waiting" data-state="waiting">
+                            <span class="state-label">WAITING</span>
+                        </div>
+                        <div class="state-node" id="state-terminated" data-state="terminated">
+                            <span class="state-label">TERM</span>
+                        </div>
+                        <!-- SVG arrows rendered by JS -->
+                        <svg class="arrows-svg" id="arrowsSvg"></svg>
+                        <!-- Animated token -->
+                        <div class="state-token" id="stateToken"></div>
+                    </div>
+                    <!-- Transition labels rendered in diagram area -->
+                </div>
+
+                <div class="state-detail-panel glass-panel" id="stateDetailPanel">
+                    <div class="detail-header">
+                        <span class="detail-label">SELECTED STATE</span>
+                        <span class="detail-pid" id="detailPid">PID: 1024</span>
+                    </div>
+                    <h3 class="detail-state-name" id="detailStateName">RUNNING</h3>
+                    <p class="detail-desc" id="detailDesc">Process has been dispatched to CPU and instructions are executing.</p>
+                    <div class="detail-transitions">
+                        <span class="detail-transitions-title">VALID TRANSITIONS</span>
+                        <div id="detailTransitions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ MODULE 02: CPU SCHEDULER ═══════════════════════ -->
+    <section id="module-scheduler" class="module-section section-alt">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="module-label">MODULE 02</span>
+                <h2 class="section-title">CPU Scheduling Simulator</h2>
+                <p class="section-subtitle">Configure processes and watch the Round-Robin scheduler allocate CPU time in real-time.</p>
+            </div>
+
+            <div class="scheduler-layout">
+                <div class="scheduler-config glass-panel">
+                    <h3 class="panel-title"><span class="panel-icon">⚙</span> Process Config</h3>
+
+                    <div class="config-field">
+                        <label class="config-label">ALGORITHM</label>
+                        <div class="select-wrapper">
+                            <select id="algoSelect" class="config-select">
+                                <option value="rr">Round Robin (RR)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="config-field">
+                        <label class="config-label">TIME QUANTUM <span class="quantum-val" id="quantumVal">4 ms</span></label>
+                        <input type="range" id="quantumSlider" min="1" max="10" value="4" class="range-slider">
+                    </div>
+
+                    <div class="config-field">
+                        <label class="config-label">PROCESS QUEUE <button class="btn-icon" id="btnAddProcess" title="Add process">⊕</button></label>
+                        <div class="process-list" id="processList"></div>
+                    </div>
+
+                    <div class="add-process-form" id="addProcessForm" style="display:none;">
+                        <input type="text" id="inputProcName" class="text-input" placeholder="Name (e.g. P4)">
+                        <input type="number" id="inputBurst" class="text-input small" placeholder="BT" min="1" max="50">
+                        <input type="number" id="inputArrival" class="text-input small" placeholder="AT" min="0" max="50">
+                        <button class="btn-add" id="btnConfirmAdd">ADD</button>
+                    </div>
+
+                    <div class="scheduler-controls">
+                        <button class="btn-run" id="btnRun"><span>▶</span> RUN</button>
+                        <button class="btn-pause" id="btnPause"><span>▮▮</span> PAUSE</button>
+                        <button class="btn-reset" id="btnReset">↻</button>
+                    </div>
+                </div>
+
+                <div class="scheduler-viz">
+                    <div class="cpu-status-bar glass-panel">
+                        <div class="cpu-info">
+                            <span class="cpu-icon">⬡</span>
+                            <div><span class="cpu-core-label">CPU CORE 0</span><br><span class="cpu-active-label" id="cpuActiveLabel">● IDLE</span></div>
+                        </div>
+                        <div class="cpu-info"><span class="cpu-info-label">EXECUTING PID</span><br><span class="cpu-info-val" id="cpuExecPid">—</span></div>
+                        <div class="cpu-info"><span class="cpu-info-label">SYSTEM TIME</span><br><span class="cpu-info-val mono" id="cpuSysTime">00:00:00<small>ms</small></span></div>
+                    </div>
+
+                    <div class="ready-queue glass-panel">
+                        <span class="rq-label">READY QUEUE STRIP</span>
+                        <div class="rq-pills" id="readyQueuePills"></div>
+                    </div>
+
+                    <div class="gantt-panel glass-panel">
+                        <div class="gantt-header">
+                            <h3 class="panel-title"><span class="panel-icon">📈</span> Execution Timeline</h3>
+                            <span class="gantt-badge">GANTT CHART</span>
+                        </div>
+                        <div class="gantt-chart" id="ganttChart"></div>
+                        <div class="gantt-time-axis" id="ganttTimeAxis"></div>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-card glass-panel">
+                            <span class="stat-label">AVG WAIT TIME</span>
+                            <span class="stat-value" id="statAvgWait">0.00 <small>ms</small></span>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <span class="stat-label">AVG TAT</span>
+                            <span class="stat-value" id="statAvgTat">0.00 <small>ms</small></span>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <span class="stat-label">THROUGHPUT</span>
+                            <span class="stat-value" id="statThroughput">0.00 <small>p/ms</small></span>
+                        </div>
+                        <div class="stat-card glass-panel">
+                            <span class="stat-label">CPU UTILIZATION</span>
+                            <span class="stat-value" id="statCpuUtil">0<small>%</small></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ MODULE 03: CONTEXT SWITCHING ═══════════════════════ -->
+    <section id="module-registers" class="module-section">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="module-label">MODULE 03</span>
+                <h2 class="section-title">Context Switching</h2>
+                <p class="section-subtitle">Visualizing the intricate dance of CPU registers during process preemption. Monitor the state save and restore cycle in real-time.</p>
+            </div>
+
+            <div class="context-switch-panel glass-panel">
+                <div class="cs-layout">
+                    <div class="pcb-card pcb-a" id="pcbA">
+                        <div class="pcb-header">
+                            <span class="pcb-icon">⬡</span>
+                            <span class="pcb-title">Process A</span>
+                            <span class="pcb-pid">PID: 1024</span>
+                        </div>
+                        <div class="pcb-registers">
+                            <div class="reg-row"><span class="reg-name">PC</span><span class="reg-val" id="regA_PC">0x400A2C</span></div>
+                            <div class="reg-row alt"><span class="reg-name">SP</span><span class="reg-val" id="regA_SP">0x7FFEF</span></div>
+                            <div class="reg-row"><span class="reg-name">AX</span><span class="reg-val" id="regA_AX">0x00001</span></div>
+                            <div class="reg-row alt"><span class="reg-name">BX</span><span class="reg-val" id="regA_BX">0x00004</span></div>
+                        </div>
+                        <div class="pcb-state"><span>STATE</span><span class="state-val saved" id="stateA">ACTIVE</span></div>
+                    </div>
+
+                    <div class="cs-cpu-col">
+                        <div class="cs-arrow-down">
+                            <span class="cs-arrow-label">SAVE</span>
+                            <span class="cs-arrow-icon">↓</span>
+                        </div>
+                        <div class="cs-cpu-chip" id="csCpuChip">
+                            <div id="cs3dChip" class="cs-3d-canvas"></div>
+                        </div>
+                        <div class="cs-status" id="csStatus">● IDLE</div>
+                        <div class="cs-arrow-up">
+                            <span class="cs-arrow-icon">↑</span>
+                            <span class="cs-arrow-label">RESTORE</span>
+                        </div>
+                    </div>
+
+                    <div class="pcb-card pcb-b" id="pcbB">
+                        <div class="pcb-header">
+                            <span class="pcb-icon">⬡</span>
+                            <span class="pcb-title">Process B</span>
+                            <span class="pcb-pid">PID: 2048</span>
+                        </div>
+                        <div class="pcb-registers">
+                            <div class="reg-row"><span class="reg-name">PC</span><span class="reg-val" id="regB_PC">0x800B1A</span></div>
+                            <div class="reg-row alt"><span class="reg-name">SP</span><span class="reg-val" id="regB_SP">0x7FEE0</span></div>
+                            <div class="reg-row"><span class="reg-name">AX</span><span class="reg-val" id="regB_AX">0x00010</span></div>
+                            <div class="reg-row alt"><span class="reg-name">BX</span><span class="reg-val" id="regB_BX">0x00000</span></div>
+                        </div>
+                        <div class="pcb-state"><span>STATE</span><span class="state-val loading" id="stateB">WAITING</span></div>
+                    </div>
+                </div>
+
+                <div class="execution-pipeline">
+                    <span class="pipeline-label">EXECUTION PIPELINE</span>
+                    <div class="pipeline-steps" id="pipelineSteps">
+                        <div class="pipe-step" data-step="0"><div class="pipe-circle"><span>1</span></div><span class="pipe-label">Save PC</span></div>
+                        <div class="pipe-line"></div>
+                        <div class="pipe-step" data-step="1"><div class="pipe-circle"><span>2</span></div><span class="pipe-label">Save Regs</span></div>
+                        <div class="pipe-line"></div>
+                        <div class="pipe-step" data-step="2"><div class="pipe-circle"><span>3</span></div><span class="pipe-label">Update PCB</span></div>
+                        <div class="pipe-line"></div>
+                        <div class="pipe-step" data-step="3"><div class="pipe-circle"><span>4</span></div><span class="pipe-label">Load Regs</span></div>
+                        <div class="pipe-line"></div>
+                        <div class="pipe-step" data-step="4"><div class="pipe-circle"><span>5</span></div><span class="pipe-label">Restore PC</span></div>
+                    </div>
+                    <div class="pipeline-controls">
+                        <button class="btn-ghost" id="btnCsPrev">◀ PREV</button>
+                        <button class="btn-ghost btn-cs-auto" id="btnCsAuto">▶ AUTO</button>
+                        <button class="btn-ghost" id="btnCsNext">NEXT ▶</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ MODULE 04: CONCURRENT PROCESSES ═══════════════════════ -->
+    <section id="module-memory" class="module-section section-alt">
+        <div class="section-container">
+            <div class="section-header">
+                <span class="module-label">MODULE 04</span>
+                <h2 class="section-title">Concurrent Processes</h2>
+                <p class="section-subtitle">See how the OS juggles multiple processes on multi-core architecture.</p>
+            </div>
+
+            <div class="core-selector">
+                <button class="core-btn" data-cores="1">1 Core</button>
+                <button class="core-btn active" data-cores="2">2 Cores</button>
+                <button class="core-btn" data-cores="4">4 Cores</button>
+            </div>
+
+            <div class="concurrency-panel glass-panel">
+                <h3 class="panel-title"><span class="panel-icon">⬡</span> Execution Timeline</h3>
+                <div class="timeline-area" id="timelineArea"></div>
+                <div class="timeline-axis" id="timelineAxis"></div>
+            </div>
+
+            <div class="process-table glass-panel">
+                <h3 class="panel-title">Process Queue</h3>
+                <table class="ptable">
+                    <thead>
+                        <tr><th>PID</th><th>COMMAND</th><th>STATE</th><th>PRIORITY</th><th>PROGRESS</th></tr>
+                    </thead>
+                    <tbody id="processTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ MODULE 05: QUIZ ═══════════════════════ -->
+    <section id="module-quiz" class="module-section">
+        <div class="section-container section-narrow">
+            <div class="section-header">
+                <span class="module-label">MODULE 05</span>
+                <h2 class="section-title">Knowledge Check</h2>
+                <p class="section-subtitle">Assess your understanding of kernel telemetry and thread management protocols before deploying the module.</p>
+            </div>
+
+            <div class="quiz-container glass-panel" id="quizContainer">
+                <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+                <div class="quiz-meta">
+                    <span id="quizQuestionNum">QUESTION 1 OF 5</span>
+                    <span class="quiz-timer" id="quizTimer">⏱ 03:00</span>
+                </div>
+                <div class="quiz-body" id="quizBody"></div>
+                <div class="quiz-nav">
+                    <button class="btn-ghost" id="btnQuizPrev">◀ PREVIOUS</button>
+                    <button class="btn-primary btn-sm" id="btnQuizConfirm">CONFIRM SELECTION →</button>
+                </div>
+            </div>
+
+            <div class="quiz-result glass-panel" id="quizResult" style="display:none;">
+                <div class="result-ring">
+                    <svg viewBox="0 0 160 160" class="result-svg">
+                        <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="8"/>
+                        <circle cx="80" cy="80" r="70" fill="none" stroke="url(#resultGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440" id="resultCircle"/>
+                        <defs><linearGradient id="resultGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#7C3AED"/></linearGradient></defs>
+                    </svg>
+                    <div class="result-inner">
+                        <span class="result-score" id="resultScore">0/5</span>
+                        <span class="result-pct" id="resultPct">0%</span>
+                    </div>
+                </div>
+                <h3 class="result-msg" id="resultMsg">Keep Learning!</h3>
+                <button class="btn-ghost" id="btnRetake">↻ Retake Quiz</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <span class="footer-logo">⊙ THE KERNEL INSIGHT</span>
+                    <p class="footer-tagline">Advanced telemetry and control systems for high-performance computing architectures. Operational efficiency visualized.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-col">
+                        <span class="footer-col-title">MODULES</span>
+                        <a href="#module-monitor">01. Process States</a>
+                        <a href="#module-scheduler">02. CPU Scheduler</a>
+                        <a href="#module-registers">03. Context Switch</a>
+                        <a href="#module-memory">04. Concurrency</a>
+                        <a href="#module-quiz">05. Knowledge Check</a>
+                    </div>
+                    <div class="footer-col">
+                        <span class="footer-col-title">RESOURCES</span>
+                        <a href="#">Documentation</a>
+                        <a href="#">API Reference</a>
+                        <a href="#">System Logs</a>
+                        <a href="#">Support Center</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 KERNEL INSIGHT. ALL SYSTEMS NOMINAL.</span>
+                <span>SYS_POLICY &nbsp;|&nbsp; TERMS_OF_ENGAGEMENT</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="engine.js"></script>
+    <script src="three-scene.js"></script>
+    <script src="app.js"></script>
+    <script src="tutorial.js"></script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kernel Insight - Module 5 Quiz</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#0e1320",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "primary-fixed": "#b4ebff",
+                        "on-primary-fixed-variant": "#004e5f",
+                        "secondary": "#d2bbff",
+                        "on-tertiary": "#003824",
+                        "surface-container-highest": "#2f3443",
+                        "primary": "#a8e8ff",
+                        "outline": "#859398",
+                        "tertiary": "#6af7ba",
+                        "primary-fixed-dim": "#3cd7ff",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#00677e",
+                        "error-container": "#93000a",
+                        "primary-container": "#00d4ff",
+                        "on-surface": "#dde2f5",
+                        "on-secondary": "#3f008e",
+                        "on-tertiary-fixed": "#002113",
+                        "surface-dim": "#0e1320",
+                        "tertiary-fixed": "#6ffbbe",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#2f3443",
+                        "on-secondary-fixed": "#25005a",
+                        "inverse-on-surface": "#2b303f",
+                        "secondary-container": "#6001d1",
+                        "on-primary": "#003642",
+                        "background": "#0e1320",
+                        "on-tertiary-container": "#005c3e",
+                        "surface-container-lowest": "#080e1b",
+                        "tertiary-container": "#49da9f",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-primary-fixed": "#001f27",
+                        "on-primary-container": "#00586b",
+                        "surface-bright": "#343948",
+                        "inverse-surface": "#dde2f5",
+                        "on-error": "#690005",
+                        "surface-container-high": "#242a38",
+                        "on-secondary-container": "#c9aeff",
+                        "secondary-fixed": "#eaddff",
+                        "outline-variant": "#3c494e",
+                        "on-surface-variant": "#bbc9cf",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-container": "#1a1f2d",
+                        "surface-tint": "#3cd7ff",
+                        "surface-container-low": "#161b29",
+                        "on-background": "#dde2f5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Inter"],
+                        "label": ["Space Grotesk"],
+                        "mono": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #0e1320; color: #dde2f5; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .font-headline { font-family: 'Space Grotesk', sans-serif; }
+        .bg-grid { background-image: linear-gradient(to right, rgba(0, 212, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 212, 255, 0.05) 1px, transparent 1px); background-size: 48px 48px; }
+        .glow-active { box-shadow: 0 0 12px rgba(0, 212, 255, 0.35); }
+        .glass-panel { background: rgba(22, 27, 41, 0.65); backdrop-filter: blur(16px); }
+        .smooth-transition { transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="bg-background min-h-screen flex flex-col relative overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#0e1320]/65 backdrop-blur-xl bg-[#161b29] shadow-[0_0_12px_rgba(0,212,255,0.15)] hidden md:flex items-center justify-between px-8 py-4 w-full">
+<div class="text-2xl font-bold tracking-tighter text-[#00d4ff] font-['Space_Grotesk'] tracking-tight">KERNEL_INSIGHT</div>
+<div class="flex items-center space-x-6">
+<a class="font-['Space_Grotesk'] tracking-tight text-[#bbc9cf] hover:text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/10 transition-all duration-300 active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1) px-3 py-2 rounded-md" href="#">MONITOR</a>
+<a class="font-['Space_Grotesk'] tracking-tight text-[#bbc9cf] hover:text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/10 transition-all duration-300 active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1) px-3 py-2 rounded-md" href="#">SCHEDULER</a>
+<a class="font-['Space_Grotesk'] tracking-tight text-[#bbc9cf] hover:text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/10 transition-all duration-300 active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1) px-3 py-2 rounded-md" href="#">REGISTERS</a>
+<a class="font-['Space_Grotesk'] tracking-tight text-[#bbc9cf] hover:text-[#00d4ff] transition-colors hover:bg-[#00d4ff]/10 transition-all duration-300 active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1) px-3 py-2 rounded-md" href="#">MEMORY</a>
+<a class="font-['Space_Grotesk'] tracking-tight text-[#a8e8ff] border-b-2 border-[#00d4ff] pb-1 hover:bg-[#00d4ff]/10 transition-all duration-300 active:scale-95 transition-transform cubic-bezier(0.16,1,0.3,1) px-3 py-2 rounded-md" href="#">QUIZ</a>
+</div>
+<div class="flex items-center space-x-4">
+<button class="bg-primary-container text-on-primary-container rounded-full px-6 py-2 font-headline font-bold text-sm hover:glow-active smooth-transition">START SIMULATION</button>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-primary-container smooth-transition">search</span>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-32 pb-24 px-4 md:px-12 lg:px-24 max-w-7xl mx-auto w-full relative z-10 flex flex-col items-center">
+<!-- Header Section -->
+<div class="w-full mb-12 flex flex-col items-start relative z-10">
+<span class="font-mono text-primary text-sm tracking-widest mb-2 opacity-80 uppercase">MODULE 05</span>
+<h1 class="font-headline text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-primary to-primary-container mb-4">Knowledge Check</h1>
+<p class="text-on-surface-variant max-w-2xl text-lg">Assess your understanding of kernel telemetry and thread management protocols before deploying the module.</p>
+</div>
+<!-- Quiz UI Container -->
+<div class="w-full max-w-4xl relative">
+<!-- Background Grid Accent -->
+<div class="absolute inset-0 bg-grid opacity-30 pointer-events-none rounded-[2rem]"></div>
+<div class="glass-panel p-8 md:p-12 rounded-[2rem] border border-outline-variant/30 relative z-10 shadow-2xl overflow-hidden">
+<!-- Progress Bar -->
+<div class="mb-10 w-full bg-surface-container-highest rounded-full h-2 overflow-hidden relative">
+<div class="bg-gradient-to-r from-primary-container to-primary h-full rounded-full smooth-transition w-3/5 shadow-[0_0_8px_rgba(0,212,255,0.5)]"></div>
+</div>
+<div class="flex justify-between items-end mb-8 border-b border-surface-container-highest pb-4">
+<span class="font-mono text-primary text-xs uppercase tracking-widest">Question 3 of 5</span>
+<span class="font-mono text-on-surface-variant text-xs flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-tertiary">timer</span> 02:45</span>
+</div>
+<!-- Question Text -->
+<h2 class="font-headline text-2xl md:text-3xl font-bold text-on-surface mb-8 leading-tight">
+                    When optimizing context switching overhead in a multi-core environment, which register state minimalization technique is considered most effective?
+                </h2>
+<!-- Options -->
+<div class="space-y-4">
+<!-- Option 1: Default -->
+<button class="w-full flex items-center p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-primary/50 hover:bg-surface-container-high hover:shadow-[0_0_15px_rgba(0,212,255,0.1)] smooth-transition group text-left relative overflow-hidden">
+<div class="w-8 h-8 rounded-full border border-outline-variant/50 flex items-center justify-center mr-4 group-hover:border-primary shrink-0 smooth-transition">
+<span class="font-mono text-xs text-on-surface-variant group-hover:text-primary">A</span>
+</div>
+<span class="text-on-surface text-base md:text-lg flex-grow">Full Register State Preservation</span>
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 smooth-transition pointer-events-none"></div>
+</button>
+<!-- Option 2: Active/Selected -->
+<button class="w-full flex items-center p-5 rounded-xl bg-surface-container-high border-2 border-primary glow-active smooth-transition group text-left relative overflow-hidden">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center mr-4 shrink-0">
+<span class="font-mono text-xs text-on-primary-container font-bold">B</span>
+</div>
+<span class="text-primary text-base md:text-lg flex-grow font-medium">Lazy FPU Context Saving</span>
+<span class="material-symbols-outlined text-primary ml-4">radio_button_checked</span>
+<div class="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-50 pointer-events-none"></div>
+</button>
+<!-- Option 3: Default -->
+<button class="w-full flex items-center p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-primary/50 hover:bg-surface-container-high hover:shadow-[0_0_15px_rgba(0,212,255,0.1)] smooth-transition group text-left relative overflow-hidden">
+<div class="w-8 h-8 rounded-full border border-outline-variant/50 flex items-center justify-center mr-4 group-hover:border-primary shrink-0 smooth-transition">
+<span class="font-mono text-xs text-on-surface-variant group-hover:text-primary">C</span>
+</div>
+<span class="text-on-surface text-base md:text-lg flex-grow">Synchronous Thread Blockage</span>
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 smooth-transition pointer-events-none"></div>
+</button>
+<!-- Option 4: Default -->
+<button class="w-full flex items-center p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-primary/50 hover:bg-surface-container-high hover:shadow-[0_0_15px_rgba(0,212,255,0.1)] smooth-transition group text-left relative overflow-hidden">
+<div class="w-8 h-8 rounded-full border border-outline-variant/50 flex items-center justify-center mr-4 group-hover:border-primary shrink-0 smooth-transition">
+<span class="font-mono text-xs text-on-surface-variant group-hover:text-primary">D</span>
+</div>
+<span class="text-on-surface text-base md:text-lg flex-grow">Preemptive Memory Paging</span>
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 smooth-transition pointer-events-none"></div>
+</button>
+</div>
+<!-- Action Area -->
+<div class="mt-10 pt-6 border-t border-surface-container-highest flex justify-between items-center">
+<button class="text-on-surface-variant hover:text-primary font-mono text-sm uppercase tracking-wide flex items-center gap-2 smooth-transition">
+<span class="material-symbols-outlined text-[18px]">skip_previous</span> Previous
+                    </button>
+<button class="bg-primary-container text-on-primary-container rounded-full px-8 py-3 font-headline font-bold text-base hover:glow-active smooth-transition flex items-center gap-2">
+                        CONFIRM SELECTION <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Feedback Panel (Simulated Slide-in) -->
+<div class="absolute -right-8 top-1/2 transform -translate-y-1/2 translate-x-full bg-surface-container-low border border-tertiary/30 rounded-xl p-6 shadow-[0_0_20px_rgba(106,247,186,0.15)] w-72 glass-panel hidden xl:block">
+<div class="flex items-center gap-3 mb-3">
+<span class="material-symbols-outlined text-tertiary text-2xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<h3 class="font-headline text-tertiary font-bold text-lg">Correct Match</h3>
+</div>
+<p class="text-sm text-on-surface-variant">Lazy FPU saving defers floating-point register preservation until absolutely necessary, significantly reducing context switch latency.</p>
+<div class="mt-4 font-mono text-xs text-tertiary-fixed-dim bg-tertiary/10 p-2 rounded flex justify-between">
+<span>SCORE_INC</span>
+<span>+150</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="mt-auto bg-surface-container-lowest border-t border-outline-variant/20 relative z-20">
+<!-- Subtle gradient border top line -->
+<div class="h-[1px] w-full bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+<div class="max-w-7xl mx-auto px-8 py-16 flex flex-col md:flex-row justify-between gap-12">
+<!-- Brand Column -->
+<div class="md:w-1/3">
+<div class="text-2xl font-bold tracking-tighter text-[#00d4ff] font-['Space_Grotesk'] mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">memory</span>
+                    THE KERNEL INSIGHT
+                </div>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-6">Advanced telemetry and control systems for high-performance computing architectures. Operational efficiency visualized.</p>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant/30 hover:border-primary/50 smooth-transition cursor-pointer text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined text-[20px]">public</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant/30 hover:border-primary/50 smooth-transition cursor-pointer text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+</div>
+</div>
+<!-- Links Columns -->
+<div class="flex gap-16 md:w-2/3 md:justify-end">
+<div>
+<h4 class="font-mono text-primary text-xs uppercase tracking-widest mb-6 border-b border-primary/20 pb-2 inline-block">Modules</h4>
+<ul class="space-y-3">
+<li><a class="text-on-surface-variant hover:text-primary text-sm smooth-transition" href="#">01. Architecture</a></li>
+<li><a class="text-on-surface-variant hover:text-primary text-sm smooth-transition" href="#">02. Memory Mgmt</a></li>
+<li><a class="text-on-surface-variant hover:text-primary text-sm smooth-transition" href="#">03. Process Sched</a></li>
+<li><a class="text-on-surface-variant hover:text-primary text-sm smooth-transition" href="#">04. I/O Subsystems</a></li>
+<li><a class="text-primary font-medium text-sm smooth-transition flex items-center gap-2" href="#"><span class="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span> 05. Knowledge</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-mono text-secondary text-xs uppercase tracking-widest mb-6 border-b border-secondary/20 pb-2 inline-block">Resources</h4>
+<ul class="space-y-3">
+<li><a class="text-on-surface-variant hover:text-secondary text-sm smooth-transition" href="#">Documentation</a></li>
+<li><a class="text-on-surface-variant hover:text-secondary text-sm smooth-transition" href="#">API Reference</a></li>
+<li><a class="text-on-surface-variant hover:text-secondary text-sm smooth-transition" href="#">System Logs</a></li>
+<li><a class="text-on-surface-variant hover:text-secondary text-sm smooth-transition" href="#">Support Center</a></li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Bottom Bar -->
+<div class="border-t border-surface-container py-6 px-8 bg-surface-container-lowest flex flex-col md:flex-row justify-between items-center text-xs font-mono text-on-surface-variant/60">
+<p>© 2024 KERNEL INSIGHT. ALL SYSTEMS NOMINAL.</p>
+<div class="flex gap-6 mt-4 md:mt-0">
+<a class="hover:text-primary smooth-transition" href="#">SYS_POLICY</a>
+<a class="hover:text-primary smooth-transition" href="#">TERMS_OF_ENGAGEMENT</a>
+</div>
+</div>
+</footer>
+</body></html>
